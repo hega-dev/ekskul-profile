@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ekskul Coding — AABS Purwokerto</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:   #1e90ff;
+      --cyan:   #00d4ff;
+      --purple: #7c3aed;
+      --pink:   #ec4899;
+      --green:  #10b981;
+      --yellow: #f59e0b;
+      --dark:   #0f172a;
+      --darker: #060e1e;
+      --card:   #1e293b;
+      --text:   #e2e8f0;
+      --muted:  #94a3b8;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--darker);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Keyframes ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(30,144,255,.5); }
+      70%  { box-shadow: 0 0 0 18px rgba(30,144,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(30,144,255,0); }
+    }
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes rotateOrbit {
+      from { transform: rotate(0deg) translateX(90px) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(90px) rotate(-360deg); }
+    }
+    @keyframes rotateOrbit2 {
+      from { transform: rotate(0deg) translateX(130px) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(130px) rotate(-360deg); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: scale(.5); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Particles Background ── */
+    .particles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(124,58,237,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(30,144,255,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(0,212,255,.05) 0%, transparent 70%);
+    }
+    .particles::before, .particles::after {
+      content: '';
+      position: absolute;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow:
+        120px 80px var(--blue), 240px 160px var(--purple), 360px 50px var(--cyan),
+        480px 220px var(--pink), 600px 100px var(--green), 720px 300px var(--blue),
+        840px 180px var(--yellow), 960px 80px var(--cyan), 80px 350px var(--purple),
+        200px 420px var(--blue), 340px 380px var(--pink), 500px 450px var(--green),
+        650px 380px var(--yellow), 800px 400px var(--cyan), 950px 350px var(--purple),
+        150px 500px var(--blue), 300px 550px var(--pink), 450px 500px var(--green),
+        700px 520px var(--yellow), 900px 480px var(--cyan);
+      animation: float 6s ease-in-out infinite;
+    }
+    .particles::after {
+      width: 2px; height: 2px;
+      box-shadow:
+        50px 200px rgba(30,144,255,.6), 170px 280px rgba(124,58,237,.6),
+        290px 230px rgba(0,212,255,.6), 410px 310px rgba(236,72,153,.6),
+        530px 250px rgba(16,185,129,.6), 660px 200px rgba(245,158,11,.6),
+        780px 320px rgba(30,144,255,.6), 880px 260px rgba(0,212,255,.6),
+        30px 420px rgba(124,58,237,.4), 160px 470px rgba(30,144,255,.4),
+        310px 460px rgba(236,72,153,.4), 460px 430px rgba(16,185,129,.4),
+        610px 460px rgba(245,158,11,.4), 760px 450px rgba(0,212,255,.4);
+      animation: float 9s ease-in-out infinite reverse;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(6,14,30,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(30,144,255,.2);
+    }
+    .nav-logo {
+      font-size: 1.3rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--blue), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: .9rem;
+      transition: color .3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ── Hero / Banner ── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url('gambar.jpg') center/cover no-repeat;
+      filter: brightness(.3) saturate(1.2);
+      transform: scale(1.05);
+      transition: transform 8s ease;
+    }
+    .hero:hover .hero-bg { transform: scale(1); }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg,
+        rgba(124,58,237,.6) 0%,
+        rgba(30,144,255,.4) 40%,
+        rgba(0,212,255,.2) 70%,
+        transparent 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 20px;
+      animation: fadeUp .9s ease both;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(30,144,255,.2);
+      border: 1px solid rgba(30,144,255,.5);
+      color: var(--cyan); font-size: .8rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: 6px 20px; border-radius: 999px;
+      margin-bottom: 20px;
+      animation: pulse-ring 2.5s infinite;
+    }
+    .hero-title {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, var(--cyan) 40%, var(--purple) 80%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: rgba(255,255,255,.75); margin-bottom: 10px;
+    }
+    .hero-school {
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      color: var(--cyan); font-weight: 600;
+      letter-spacing: .05em; margin-bottom: 36px;
+    }
+    .hero-cta {
+      display: inline-flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    }
+    .btn {
+      padding: 14px 32px; border-radius: 999px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; border: none;
+      position: relative; overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; top: -50%; left: -100%;
+      width: 60%; height: 200%;
+      background: rgba(255,255,255,.15);
+      transform: skewX(-20deg);
+      transition: left .4s;
+    }
+    .btn:hover::after { left: 160%; }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,.4);
+      color: #fff;
+    }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── Scroll indicator ── */
+    .scroll-down {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(255,255,255,.5); font-size: .75rem;
+      animation: float 2s ease-in-out infinite;
+    }
+    .scroll-down svg { width: 24px; height: 24px; }
+
+    /* ── Section ── */
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-tag {
+      display: inline-block;
+      color: var(--cyan); font-size: .8rem; font-weight: 700;
+      letter-spacing: .15em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--muted));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-line {
+      width: 60px; height: 4px; margin: 14px auto 0;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+    }
+
+    /* ── About ── */
+    #tentang {
+      padding: 100px 0;
+      background: linear-gradient(180deg, var(--darker) 0%, var(--dark) 100%);
+    }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+    .about-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      height: 320px;
+    }
+    .orbit-center {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; box-shadow: 0 0 40px rgba(30,144,255,.5);
+      animation: float 4s ease-in-out infinite;
+      position: relative; z-index: 3;
+    }
+    .orbit-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px dashed rgba(30,144,255,.3);
+    }
+    .orbit-ring-1 { width: 200px; height: 200px; }
+    .orbit-ring-2 { width: 290px; height: 290px; }
+    .orbit-dot {
+      position: absolute; width: 36px; height: 36px;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 1.2rem;
+      z-index: 4;
+    }
+    .od1 {
+      background: rgba(236,72,153,.2); border: 2px solid var(--pink);
+      animation: rotateOrbit 5s linear infinite;
+    }
+    .od2 {
+      background: rgba(16,185,129,.2); border: 2px solid var(--green);
+      animation: rotateOrbit2 8s linear infinite reverse;
+    }
+    .about-text h3 {
+      font-size: 1.6rem; font-weight: 800; margin-bottom: 14px;
+      color: #fff;
+    }
+    .about-text p {
+      color: var(--muted); line-height: 1.8; margin-bottom: 14px;
+    }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .tag {
+      padding: 6px 16px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+      border: 1px solid;
+    }
+    .tag-blue   { color: var(--cyan);   border-color: rgba(0,212,255,.4);   background: rgba(0,212,255,.08); }
+    .tag-purple { color: #a78bfa;        border-color: rgba(124,58,237,.4);  background: rgba(124,58,237,.08); }
+    .tag-green  { color: #34d399;        border-color: rgba(16,185,129,.4);  background: rgba(16,185,129,.08); }
+    .tag-pink   { color: #f472b6;        border-color: rgba(236,72,153,.4);  background: rgba(236,72,153,.08); }
+    .tag-yellow { color: #fbbf24;        border-color: rgba(245,158,11,.4);  background: rgba(245,158,11,.08); }
+
+    /* ── Stats ── */
+    #stats {
+      padding: 70px 0;
+      background: linear-gradient(135deg,
+        rgba(30,144,255,.08) 0%, rgba(124,58,237,.08) 50%, rgba(0,212,255,.08) 100%);
+      border-top: 1px solid rgba(255,255,255,.05);
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .stat-card {
+      text-align: center; padding: 32px 20px;
+      background: var(--card); border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.06);
+      transition: transform .3s, box-shadow .3s;
+      position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(255,255,255,.03));
+    }
+    .stat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,.3); }
+    .stat-icon-svg {
+      width: 44px; height: 44px; margin: 0 auto 14px;
+      color: var(--cyan);
+    }
+    .stat-icon-svg svg { width: 100%; height: 100%; }
+    .stat-num {
+      font-size: 2.6rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+
+    /* ── Program ── */
+    #program { padding: 100px 0; background: var(--dark); }
+    .program-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .program-card {
+      background: var(--card); border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.06);
+      padding: 32px 28px;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+      position: relative; overflow: hidden;
+    }
+    .program-card::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.04), transparent);
+      transition: left .6s;
+    }
+    .program-card:hover::before { left: 100%; }
+    .program-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 50px rgba(0,0,0,.35);
+    }
+    .program-card:nth-child(1):hover { border-color: var(--blue); }
+    .program-card:nth-child(2):hover { border-color: var(--purple); }
+    .program-card:nth-child(3):hover { border-color: var(--green); }
+    .program-card:nth-child(4):hover { border-color: var(--pink); }
+    .program-card:nth-child(5):hover { border-color: var(--yellow); }
+    .program-card:nth-child(6):hover { border-color: var(--cyan); }
+    .program-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+    }
+    .prog-label {
+      font-size: .75rem; font-weight: 800; letter-spacing: .08em;
+      color: rgba(255,255,255,.85);
+    }
+    .ic-blue   { background: rgba(30,144,255,.15); }
+    .ic-purple { background: rgba(124,58,237,.15); }
+    .ic-green  { background: rgba(16,185,129,.15); }
+    .ic-pink   { background: rgba(236,72,153,.15); }
+    .ic-yellow { background: rgba(245,158,11,.15); }
+    .ic-cyan   { background: rgba(0,212,255,.15); }
+    .program-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .program-card p  { color: var(--muted); font-size: .9rem; line-height: 1.7; }
+    .program-level {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 16px; padding: 4px 12px; border-radius: 999px;
+      font-size: .75rem; font-weight: 600;
+      background: rgba(255,255,255,.06);
+    }
+    .program-level::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+    }
+    .level-pemula   { color: var(--cyan);   }
+    .level-pemula::before   { background: var(--cyan); }
+    .level-menengah { color: var(--yellow); }
+    .level-menengah::before { background: var(--yellow); }
+    .level-lanjutan { color: var(--pink);   }
+    .level-lanjutan::before { background: var(--pink); }
+
+    /* ── Timeline ── */
+    #kegiatan {
+      padding: 100px 0;
+      background: linear-gradient(180deg, var(--dark) 0%, var(--darker) 100%);
+    }
+    .timeline { position: relative; max-width: 700px; margin: 0 auto; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 50%; top: 0; bottom: 0;
+      width: 2px; transform: translateX(-50%);
+      background: linear-gradient(180deg, var(--blue), var(--purple), var(--pink));
+    }
+    .tl-item {
+      display: flex; gap: 24px; margin-bottom: 48px; align-items: flex-start;
+    }
+    .tl-item:nth-child(odd)  { flex-direction: row; }
+    .tl-item:nth-child(even) { flex-direction: row-reverse; }
+    .tl-content {
+      flex: 1;
+      background: var(--card); border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.06);
+      padding: 22px 24px;
+      transition: transform .3s;
+    }
+    .tl-content:hover { transform: scale(1.02); }
+    .tl-dot {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center;
+      font-size: .75rem; font-weight: 800; color: var(--cyan);
+      letter-spacing: .02em;
+      position: relative; z-index: 2;
+      background: var(--card);
+      border: 2px solid var(--blue);
+      box-shadow: 0 0 16px rgba(30,144,255,.4);
+      margin-top: 8px;
+    }
+    .tl-content h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .tl-content p  { color: var(--muted); font-size: .88rem; line-height: 1.65; }
+    .tl-time {
+      display: inline-block; font-size: .75rem; font-weight: 600;
+      color: var(--cyan); margin-bottom: 6px;
+    }
+
+    /* ── Pengajar ── */
+    #pengajar { padding: 100px 0; background: var(--darker); }
+    .teacher-card {
+      max-width: 480px; margin: 0 auto;
+      background: var(--card); border-radius: 24px;
+      border: 1px solid rgba(30,144,255,.25);
+      padding: 40px 36px; text-align: center;
+      box-shadow: 0 0 60px rgba(30,144,255,.1);
+    }
+    .teacher-avatar {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 6px rgba(30,144,255,.2);
+      animation: float 5s ease-in-out infinite;
+    }
+    .teacher-name { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+    .teacher-role { color: var(--cyan); font-weight: 600; margin-bottom: 14px; }
+    .teacher-bio  { color: var(--muted); line-height: 1.75; margin-bottom: 20px; }
+
+    /* ── Kontak ── */
+    #kontak {
+      padding: 100px 0 60px;
+      background: linear-gradient(180deg, var(--darker) 0%, var(--dark) 100%);
+    }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .contact-info h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 14px; }
+    .contact-info p  { color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
+    .contact-item {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+    }
+    .contact-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(30,144,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .contact-item span { color: var(--muted); font-size: .9rem; }
+    .contact-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: .85rem; color: var(--muted); font-weight: 600; }
+    .form-group input, .form-group textarea {
+      background: var(--card); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px; padding: 12px 16px; color: var(--text);
+      font-size: .95rem; font-family: inherit;
+      transition: border-color .3s, box-shadow .3s;
+      outline: none; resize: none;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(30,144,255,.15);
+    }
+    .form-group textarea { height: 120px; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--darker); border-top: 1px solid rgba(255,255,255,.05);
+      padding: 32px 0; text-align: center;
+    }
+    .footer-logo {
+      font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 8px;
+    }
+    footer p { color: var(--muted); font-size: .85rem; }
+    .footer-heart { color: var(--pink); }
+
+    /* ── Animated gradient bar ── */
+    .animated-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink), var(--cyan), var(--green), var(--blue));
+      background-size: 300% 100%;
+      animation: gradientShift 3s linear infinite;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      nav { padding: 14px 20px; }
+      .nav-links { gap: 16px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-visual { height: 240px; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .program-grid { grid-template-columns: repeat(2,1fr); }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .program-grid { grid-template-columns: 1fr; }
+      .timeline::before { left: 22px; }
+      .tl-item { flex-direction: row !important; }
+      .tl-dot { margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="particles"></div>
+<div class="animated-bar"></div>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-logo">&lt;/&gt; Ekskul Coding</div>
+  <ul class="nav-links">
+    <li><a href="#tentang">Tentang</a></li>
+    <li><a href="#program">Program</a></li>
+    <li><a href="#kegiatan">Kegiatan</a></li>
+    <li><a href="#pengajar">Pengajar</a></li>
+    <li><a href="#kontak">Kontak</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="beranda">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Al Irsyad Al Islamiyyah Boarding School</div>
+    <h1 class="hero-title">Ekskul Coding<br/>AABS Purwokerto</h1>
+    <p class="hero-subtitle">Belajar Pemrograman &middot; Berpikir Logis &middot; Berkarya Digital</p>
+    <p class="hero-school">Al Irsyad Al Islamiyyah Boarding School &mdash; Purwokerto</p>
+    <div class="hero-cta">
+      <a href="#program" class="btn btn-primary">Lihat Program</a>
+      <a href="#kontak" class="btn btn-outline">Hubungi Kami</a>
+    </div>
+  </div>
+  <div class="scroll-down">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+    </svg>
+    Scroll
+  </div>
+</section>
+
+<!-- Tentang -->
+<section id="tentang">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Tentang Kami</div>
+      <h2 class="section-title">Apa Itu Ekskul Coding?</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-visual">
+        <div class="orbit-ring orbit-ring-1"></div>
+        <div class="orbit-ring orbit-ring-2"></div>
+        <div class="orbit-center">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+          </svg>
+        </div>
+        <div class="orbit-dot od1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <div class="orbit-dot od2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </div>
+      </div>
+      <div class="about-text">
+        <h3>Tempa Generasi Digital Muslim</h3>
+        <p>
+          Ekskul Coding adalah wadah bagi santri AABS Purwokerto untuk mengembangkan
+          kecakapan digital melalui pemrograman komputer. Kami percaya bahwa ilmu
+          teknologi adalah bagian dari amal saleh di era modern.
+        </p>
+        <p>
+          Dengan pendekatan <strong>belajar sambil berkarya</strong>, setiap anggota
+          didorong untuk menciptakan produk nyata &mdash; dari website, aplikasi, hingga
+          program sederhana &mdash; sebagai wujud kontribusi kepada masyarakat.
+        </p>
+        <div class="tag-list">
+          <span class="tag tag-blue">HTML &amp; CSS</span>
+          <span class="tag tag-purple">JavaScript</span>
+          <span class="tag tag-green">Python</span>
+          <span class="tag tag-pink">Web Design</span>
+          <span class="tag tag-yellow">Scratch</span>
+          <span class="tag tag-blue">Logika Algoritma</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-svg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-num">40+</div>
+        <div class="stat-label">Anggota Aktif</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-svg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <div class="stat-num">8</div>
+        <div class="stat-label">Proyek Selesai</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-svg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Tahun Berdiri</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-svg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Semangat Belajar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Program -->
+<section id="program">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Program Belajar</div>
+      <h2 class="section-title">Apa Yang Dipelajari?</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="program-grid">
+      <div class="program-card">
+        <div class="program-icon ic-blue">
+          <span class="prog-label">HTML</span>
+        </div>
+        <h3>Dasar Web (HTML &amp; CSS)</h3>
+        <p>Memahami struktur halaman web dan cara menghiasnya agar menarik dan responsif di semua perangkat.</p>
+        <span class="program-level level-pemula">Pemula</span>
+      </div>
+      <div class="program-card">
+        <div class="program-icon ic-purple">
+          <span class="prog-label">JS</span>
+        </div>
+        <h3>JavaScript Interaktif</h3>
+        <p>Membuat halaman web yang hidup dan bereaksi terhadap aksi pengguna secara dinamis.</p>
+        <span class="program-level level-menengah">Menengah</span>
+      </div>
+      <div class="program-card">
+        <div class="program-icon ic-green">
+          <span class="prog-label">PY</span>
+        </div>
+        <h3>Python &amp; Logika</h3>
+        <p>Belajar bahasa Python untuk memecahkan masalah dengan logika pemrograman yang terstruktur.</p>
+        <span class="program-level level-menengah">Menengah</span>
+      </div>
+      <div class="program-card">
+        <div class="program-icon ic-pink">
+          <span class="prog-label">UI</span>
+        </div>
+        <h3>UI/UX Design</h3>
+        <p>Merancang tampilan yang bersih, modern, dan mudah digunakan oleh pengguna.</p>
+        <span class="program-level level-pemula">Pemula</span>
+      </div>
+      <div class="program-card">
+        <div class="program-icon ic-yellow">
+          <span class="prog-label">SCR</span>
+        </div>
+        <h3>Scratch &amp; Animasi</h3>
+        <p>Pengenalan pemrograman visual untuk membuat game dan animasi sederhana yang menyenangkan.</p>
+        <span class="program-level level-pemula">Pemula</span>
+      </div>
+      <div class="program-card">
+        <div class="program-icon ic-cyan">
+          <span class="prog-label">PRJ</span>
+        </div>
+        <h3>Mini Project</h3>
+        <p>Setiap semester, anggota membuat proyek nyata yang bisa digunakan atau dipresentasikan.</p>
+        <span class="program-level level-lanjutan">Lanjutan</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Kegiatan -->
+<section id="kegiatan">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Kegiatan Rutin</div>
+      <h2 class="section-title">Jadwal &amp; Aktivitas</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-content">
+          <span class="tl-time">Setiap Sabtu &middot; 14.00 &ndash; 16.00</span>
+          <h3>Sesi Belajar Rutin</h3>
+          <p>Latihan mingguan dengan materi terstruktur dari dasar hingga proyek lanjutan bersama instruktur.</p>
+        </div>
+        <div class="tl-dot">01</div>
+        <div style="flex:1"></div>
+      </div>
+      <div class="tl-item">
+        <div style="flex:1"></div>
+        <div class="tl-dot">02</div>
+        <div class="tl-content">
+          <span class="tl-time">Bulanan</span>
+          <h3>Coding Challenge</h3>
+          <p>Tantangan pemrograman untuk melatih kemampuan berpikir kritis dan problem solving santri.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-content">
+          <span class="tl-time">Semesteran</span>
+          <h3>Demo Day &mdash; Pameran Proyek</h3>
+          <p>Anggota mempresentasikan karya digital mereka kepada guru, santri, dan orang tua.</p>
+        </div>
+        <div class="tl-dot">03</div>
+        <div style="flex:1"></div>
+      </div>
+      <div class="tl-item">
+        <div style="flex:1"></div>
+        <div class="tl-dot">04</div>
+        <div class="tl-content">
+          <span class="tl-time">Tahunan</span>
+          <h3>Lomba &amp; Kompetisi</h3>
+          <p>Partisipasi dalam olimpiade sains komputer dan lomba web antar sekolah Islam.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pengajar -->
+<section id="pengajar">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Pengajar</div>
+      <h2 class="section-title">Pembimbing Ekskul</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="teacher-card">
+      <div class="teacher-avatar">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="teacher-name">Guru Ekskul Coding</div>
+      <div class="teacher-role">Pembimbing &amp; Instruktur Coding</div>
+      <p class="teacher-bio">
+        Seorang guru ekskul yang berdedikasi di Al Irsyad Al Islamiyyah Boarding School
+        Purwokerto. Bersemangat membimbing santri agar cakap di bidang teknologi informasi
+        dan siap menghadapi tantangan era digital dengan pondasi Islam yang kuat.
+      </p>
+      <div class="tag-list" style="justify-content:center">
+        <span class="tag tag-blue">Web Development</span>
+        <span class="tag tag-green">Python</span>
+        <span class="tag tag-purple">Educator</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Kontak -->
+<section id="kontak">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Kontak</div>
+      <h2 class="section-title">Hubungi Kami</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>Tertarik Bergabung?</h3>
+        <p>Ekskul Coding AABS Purwokerto membuka pendaftaran setiap awal tahun ajaran.
+           Untuk informasi lebih lanjut, silakan hubungi kami melalui kontak di bawah ini
+           atau kirim pesan langsung.</p>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <span>Al Irsyad Al Islamiyyah Boarding School (AABS) Purwokerto</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <span>Purwokerto, Jawa Tengah, Indonesia</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <span>Sabtu, 14.00 &ndash; 16.00 WIB</span>
+        </div>
+      </div>
+      <form class="contact-form" onsubmit="return false;">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" placeholder="Nama kamu..." />
+        </div>
+        <div class="form-group">
+          <label>Email / WhatsApp</label>
+          <input type="text" placeholder="Email atau nomor WA..." />
+        </div>
+        <div class="form-group">
+          <label>Pesan</label>
+          <textarea placeholder="Tulis pertanyaan atau minat kamu..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="border:none;cursor:pointer">Kirim Pesan</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">&lt;/&gt; Ekskul Coding AABS</div>
+  <p>Al Irsyad Al Islamiyyah Boarding School &middot; Purwokerto, Jawa Tengah</p>
+  <p style="margin-top:8px">Ekskul Coding AABS &copy; 2025</p>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.program-card, .stat-card, .tl-item, .teacher-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = 'opacity .6s ease, transform .6s ease';
+    observer.observe(el);
+  });
+
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 130) current = s.id;
+    });
+    links.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current
+        ? 'var(--cyan)' : '';
+    });
+  });
+</script>
+
+</body>
+</html>
